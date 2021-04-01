@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import java.util.stream.Collectors;
 
 public final class FaxParser extends Parser {
 
@@ -18,20 +17,10 @@ public final class FaxParser extends Parser {
     @Override
     public final List<String> parse(String htmlDoc){
         List<String> faxNumbers = new ArrayList<>();
-
         Matcher matcher = p.matcher(htmlDoc);
         while (matcher.find()) {
             faxNumbers.add(trimFaxLabel(matcher.group()));
         }
-
-        //remove duplicates if any occurred twice in page
-        if(!faxNumbers.isEmpty()){
-            faxNumbers = faxNumbers
-                .stream()
-                .distinct()
-                .collect(Collectors.toList());
-        }
-
         return faxNumbers;
     }
 

@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import java.util.stream.Collectors;
 
 public final class PhoneParser extends Parser {
 
@@ -25,14 +24,6 @@ public final class PhoneParser extends Parser {
         List<String> phoneNumbers = extractPhoneNumbersPrimaryWay(htmlDoc);
         if(phoneNumbers.isEmpty()){
             extractAnyPhoneNumberIfNoneAlreadyFound(htmlDoc, phoneNumbers);
-        }
-
-        //remove duplicates if any occurred twice in page
-        if(!phoneNumbers.isEmpty()){
-            phoneNumbers = phoneNumbers
-                .stream()
-                .distinct()
-                .collect(Collectors.toList());
         }
 
         return phoneNumbers;
