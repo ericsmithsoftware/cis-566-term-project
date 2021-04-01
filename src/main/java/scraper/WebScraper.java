@@ -1,6 +1,11 @@
+package scraper;
+
+import scraper.parse.EmailParser;
 import org.jsoup.Connection;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
+import scraper.parse.FaxParser;
+import scraper.parse.PhoneParser;
 
 import java.io.IOException;
 import java.util.List;
@@ -23,9 +28,11 @@ public final class WebScraper {
                        sb.append("\nTitle: ").append(document.title());
                        sb.append("\nCompany: ").append(document.title());
                        sb.append("\nAddress: ").append(document.select("*.address").text());
-                       sb.append("\nPhone Number: ").append(document.select("*.tel").text());
-                       sb.append("\nFax Number: ").append(document.title());
-                       sb.append("\nEmail Address: ").append(document.select("*.email").text());
+                       sb.append(new PhoneParser().printContactData(document.text(), "\nPhone Number: "));
+                       sb.append(new FaxParser().printContactData(document.text(), "\nFax: "));
+                       sb.append(new EmailParser().printContactData(document.text(), "\nEmail Address: "));
+
+
                        sb.append("\n\n");
                     } else {
                        sb.append("\nhtml document is null");

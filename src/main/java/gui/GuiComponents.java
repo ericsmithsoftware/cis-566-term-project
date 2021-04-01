@@ -1,5 +1,18 @@
-import javax.swing.*;
-import java.awt.*;
+package gui;
+
+import scraper.WebScraper;
+
+import javax.swing.JButton;
+import javax.swing.JComponent;
+import javax.swing.JFrame;
+import javax.swing.JLabel;
+import javax.swing.JScrollPane;
+import javax.swing.JTextArea;
+import javax.swing.JTextField;
+import java.awt.Color;
+import java.awt.Container;
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.util.Arrays;
@@ -7,9 +20,9 @@ import java.util.Arrays;
 import static javax.swing.SwingConstants.CENTER;
 import static javax.swing.SwingConstants.RIGHT;
 
-public class Gui extends JFrame {
+public class GuiComponents extends JFrame {
 
-    private static void addComponentsToPane(Container pane){
+    public static void addComponentsToPane(Container pane){
         pane.setLayout(new GridBagLayout());
         GridBagConstraints gridBagConstraints = new GridBagConstraints();
 
@@ -88,15 +101,5 @@ public class Gui extends JFrame {
         gridBagConstraints.gridx = x;
         gridBagConstraints.gridy = y;
         pane.add(component, gridBagConstraints);
-    }
-
-    public static void createAndShowGUI() {
-        JFrame frame = new JFrame("WebContactExtractor");
-        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-
-        addComponentsToPane(frame.getContentPane());
-
-        frame.pack();
-        frame.setVisible(true);
     }
 }
