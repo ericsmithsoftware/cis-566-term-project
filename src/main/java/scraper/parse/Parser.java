@@ -1,32 +1,26 @@
 package scraper.parse;
 
+import org.jsoup.nodes.Document;
+
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
 public abstract class Parser {
 
-    public abstract List<String> parse(String htmlDoc);
+    public abstract List<String> parse(Document htmlDoc);
 
-    public final String printContactData(String htmlDoc, String dataType){
-        StringBuilder sb = new StringBuilder();
-
-        List<String> contactData = parse(htmlDoc);
-        contactData = removeDuplicates(contactData);
-
+    public final List<String> getContactData(Document htmlDoc){
+        List<String> contactData = new ArrayList<>(parse(htmlDoc));
         if(!contactData.isEmpty()){
-            sb.append(dataType);
-            for(int i = 0; i < contactData.size(); i++){
-                sb.append(contactData.get(i));
-                if(i != contactData.size()-1){
-                    sb.append(", ");
-                }
-            }
+            contactData = removeDuplicates(contactData);
+        }else{
+            contactData.add("");
         }
-
-        return sb.toString();
+        return contactData;
     }
 
-    public final List<String> removeDuplicates(List<String> contactData){
+    private List<String> removeDuplicates(List<String> contactData){
         //remove duplicates if any occurred twice in page
         if(!contactData.isEmpty()){
             contactData = contactData

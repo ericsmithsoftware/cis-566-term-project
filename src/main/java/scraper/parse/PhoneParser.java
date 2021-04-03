@@ -1,5 +1,7 @@
 package scraper.parse;
 
+import org.jsoup.nodes.Document;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Matcher;
@@ -13,24 +15,25 @@ public final class PhoneParser extends Parser {
             "tel:", "Tel:", "TEL:"
     };
 
-    private static final String firstPattern = "(\\W((?i)(phone:|ph:|tel:)))+\\s+";
-    private static final String secondPattern = "\\d{3}+-\\d{3}+-\\d{4}";
+    private static final String expression1 = "(\\W((?i)(phone:|ph:|tel:)))+\\s+";
+    private static final String expression2 = "\\d{3}+-\\d{3}+-\\d{4}";
 
-    private static final Pattern p1 = Pattern.compile(firstPattern+secondPattern);
-    private static final Pattern p2 = Pattern.compile(secondPattern);
+    private static final Pattern pattern1 = Pattern.compile(expression1 + expression2);
+    private static final Pattern pattern2 = Pattern.compile(expression2);
 
     @Override
-    public final List<String> parse(String htmlDoc){
-        List<String> phoneNumbers = extractPhoneNumbersPrimaryWay(htmlDoc);
+    public final List<String> parse(Document htmlDoc){
+        String doc = htmlDoc.text();
+        List<String> phoneNumbers = extractPhoneNumbersPrimaryWay(doc);
         if(phoneNumbers.isEmpty()){
-            extractAnyPhoneNumberIfNoneAlreadyFound(htmlDoc, phoneNumbers);
+            extractAnyPhoneNumberIfNoneAlreadyFound(doc, phoneNumbers);
         }
 
         return phoneNumbers;
     }
 
     private void extractAnyPhoneNumberIfNoneAlreadyFound(String htmlDoc, List<String> phoneNumbers) {
-        Matcher matcher = p2.matcher(htmlDoc);
+        Matcher matcher = pattern2.matcher(htmlDoc);
         while (matcher.find()) {
             phoneNumbers.add(matcher.group());
         }
@@ -38,7 +41,7 @@ public final class PhoneParser extends Parser {
 
     private List<String> extractPhoneNumbersPrimaryWay(String htmlDoc) {
         List<String> phoneNumbers = new ArrayList<>();
-        Matcher matcher = p1.matcher(htmlDoc);
+        Matcher matcher = pattern1.matcher(htmlDoc);
         while (matcher.find()) {
             phoneNumbers.add(trimPhoneLabel(matcher.group()));
         }
