@@ -6,7 +6,7 @@ import java.awt.*;
 public class GuiComponents extends Frame {
 
     protected void addJComponentToPane(Container pane, JComponent component, int x, int y,
-                                     Integer gridWidth, Integer fill, Integer ipady, Integer anchor){
+                                     Integer gridWidth, Integer fill, Integer ipady, Integer anchor, Insets insets){
 
         GridBagConstraints gridBagConstraints = new GridBagConstraints();
         if(null != gridWidth){
@@ -20,6 +20,9 @@ public class GuiComponents extends Frame {
         }
         if(null != anchor){
             gridBagConstraints.anchor=anchor;
+        }
+        if(null != insets){
+            gridBagConstraints.insets = insets;
         }
         gridBagConstraints.gridx = x;
         gridBagConstraints.gridy = y;

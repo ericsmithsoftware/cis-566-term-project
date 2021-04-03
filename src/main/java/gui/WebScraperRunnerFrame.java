@@ -30,7 +30,7 @@ public class WebScraperRunnerFrame extends GuiComponents {
 
         JLabel resultsLabel = new JLabel("Results");
         resultsLabel.setHorizontalAlignment(CENTER);
-        addJComponentToPane(pane, resultsLabel, 0,0, 2, GridBagConstraints.HORIZONTAL, null, GridBagConstraints.CENTER);
+        addJComponentToPane(pane, resultsLabel, 0,0, 2, GridBagConstraints.HORIZONTAL, null, GridBagConstraints.CENTER, null);
 
         JTextArea resultsText = new JTextArea(35,60);
         resultsText.setEditable(false);
@@ -38,7 +38,7 @@ public class WebScraperRunnerFrame extends GuiComponents {
         JScrollPane scrollpane = new JScrollPane(resultsText);
         resultsText.setBackground(Color.LIGHT_GRAY);
 
-        addJComponentToPane(pane, scrollpane, 0,1, 2, GridBagConstraints.HORIZONTAL, 35, null);
+        addJComponentToPane(pane, scrollpane, 0,1, 2, GridBagConstraints.HORIZONTAL, 35, null, null);
 
         frame.pack();
         return resultsText;
