@@ -1,6 +1,7 @@
 package gui;
 
 import contact.Contact;
+import contact.ContactListAggregator;
 import output.ExcelPrinter;
 import output.ScreenPrinter;
 import scraper.WebScraper;
@@ -9,7 +10,7 @@ import javax.swing.*;
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
-import java.util.Arrays;
+import java.util.ArrayList;
 import java.util.List;
 
 import static javax.swing.SwingConstants.CENTER;
@@ -19,6 +20,9 @@ public class WebScraperControlFrame extends GuiComponents {
 
     private JFrame controlFrame;
     private JFrame resultsFrame;
+
+    private JTextField numThreads;
+    private JTextField crawlDepth;
 
     public WebScraperControlFrame(JFrame resultsFrame){
         controlFrame = new JFrame("WebContactExtractor");
@@ -38,16 +42,16 @@ public class WebScraperControlFrame extends GuiComponents {
         urlInput.setLineWrap(true);
         addJComponentToPane(pane, urlInput, 0,1, 2, GridBagConstraints.HORIZONTAL, 20, null, null);
 
-        JLabel crawlDepthLabel = new JLabel("Crawl Depth");
+        JLabel crawlDepthLabel = new JLabel("Crawl Depth (default 3):");
         addJComponentToPane(pane, crawlDepthLabel, 0,2, null, null, null, GridBagConstraints.BASELINE_TRAILING, new Insets(10,0,0,0));
 
-        JTextField crawlDepth = new JTextField(5);
+        crawlDepth = new JTextField(5);
         addJComponentToPane(pane, crawlDepth, 1,2, null, null, null, GridBagConstraints.BASELINE_LEADING, new Insets(10,0,0,0));
 
-        JLabel threadsLabel = new JLabel("Execution Threads");
+        JLabel threadsLabel = new JLabel("Execution Threads:");
         addJComponentToPane(pane, threadsLabel, 0,3, null, null, null, GridBagConstraints.BASELINE_TRAILING, new Insets(5,0,0,0));
 
-        JTextField numThreads = new JTextField(5);
+        numThreads = new JTextField(5);
         addJComponentToPane(pane, numThreads, 1,3, null, null, null, GridBagConstraints.BASELINE_LEADING, new Insets(5,0,0,0));
 
         JLabel outputLabel = new JLabel("Output to Excel?");
@@ -59,7 +63,18 @@ public class WebScraperControlFrame extends GuiComponents {
 
         JButton extractBtn = new JButton("Extract");
         extractBtn.setHorizontalAlignment(RIGHT);
-        ActionListener extract = runConversionOnClick(urlInput, outputOption, resultsText);
+
+        String[] urls = urlInput.getText().split(",");
+        urls = new String[]{
+                /*"https://umdearborn.edu/admissions/undergraduate/contact-undergraduate-admissions",
+                "https://www.dagwoodsdeli.biz",*/
+                "https://www.reddotcoffeeco.com"/*,
+                "https://www.mugscoffeegrub.com",
+                "https://bodhiyogafarmington.com",
+                "https://www.mashgym.com"*/
+        };
+
+        ActionListener extract = runConversionOnClick(urls, outputOption, resultsText);
         extractBtn.addActionListener(extract);
         addJComponentToPane(pane, extractBtn, 0,5, null, null, 5, GridBagConstraints.CENTER, new Insets(10,0,0,0));
 
@@ -72,32 +87,63 @@ public class WebScraperControlFrame extends GuiComponents {
         controlFrame.setVisible(true);
     }
 
-    private ActionListener runConversionOnClick(JTextArea urlTextArea, JCheckBox outputToExcel, JTextArea resultTextArea) {
+    private int getUserInputCrawlDepth() {
+        String crawlDepthStr = crawlDepth.getText();
+        if(!crawlDepthStr.isEmpty()){
+            try{
+                return Integer.parseInt(crawlDepthStr);
+            } catch (NumberFormatException e){
+                System.out.println("Invalid format input for crawlDepth, using default of 3");
+            }
+        }
+        return 3;
+    }
+
+    private int getUserInputNumThreads() {
+        String threadsStr = numThreads.getText();
+        if(!threadsStr.isEmpty()){
+            try{
+                return Integer.parseInt(threadsStr);
+            } catch (NumberFormatException e){
+                System.out.println("Invalid format input for maxThreads, using default of 5");
+            }
+        }
+        return 5;
+    }
+
+    private ActionListener runConversionOnClick(String[] urls, JCheckBox outputToExcel, JTextArea resultTextArea) {
         return new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
                 controlFrame.setVisible(false);
                 resultsFrame.setVisible(true);
-
                 resultTextArea.setText("");
-                String[] urls = urlTextArea.getText().split(",");
 
-                urls = new String[]{
-                    "https://umdearborn.edu/admissions/undergraduate/contact-undergraduate-admissions",
-                    "https://www.dagwoodsdeli.biz/index.php",
-                    "https://www.reddotcoffeeco.com/",
-                    "https://www.mugscoffeegrub.com/",
-                    "https://bodhiyogafarmington.com/",
-                    "https://www.mashgym.com/"
-                };
-                List<Contact> result = WebScraper.scrape(Arrays.asList(urls));
-                //TODO if excel, output to excel
-                //if enabled
+                //TODO threadpool
+                int threads = getUserInputNumThreads();
+                int maxDepth = getUserInputCrawlDepth();
+
+                List<WebScraper> scrapersThreads = new ArrayList<>();
+
+                for(int i = 0; i < urls.length; i++){
+                    scrapersThreads.add(new WebScraper(urls[i], maxDepth, i+1));
+                }
+                for(WebScraper scraperThread : scrapersThreads){
+                    try{
+                        scraperThread.getThread().join();
+                    } catch (InterruptedException ex) {
+                        System.out.println(ex.getMessage());
+                    }
+                }
+
+                List<Contact> result = ContactListAggregator.getInstance().getContactList();
+                //List<Contact> result = WebScraper.scrape(Arrays.asList(urls));
                 resultTextArea.setText(ScreenPrinter.outputContacts(result));
                 if(outputToExcel.isSelected()){
-                    ExcelPrinter.getInstance().outputContacts(result, "output.csv");
+                    ExcelPrinter.getInstance().outputContacts(result, "outputOld.csv");
                 }
             }
         };
     }
+
 }
