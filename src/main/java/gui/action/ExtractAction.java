@@ -2,7 +2,6 @@ package gui.action;
 
 import gui.frame.ControlFrame;
 import output.ExcelPrinter;
-import output.Printer;
 import output.ScreenPrinter;
 import scraper.ConcurrentSiteScraper;
 
@@ -23,8 +22,8 @@ public class ExtractAction implements ActionListener {
             controlFrame.setFrameVisibility(false);
             controlFrame.setVisible(false);
 
-            int maxThreads = getUserInputIntOrDefault(5, "maxThreads", controlFrame.getNumThreads());
-            int maxDepth = getUserInputIntOrDefault(3, "crawlDepth", controlFrame.getCrawlDepth());
+            int maxThreads = getUserInputIntOrDefault(3, "maxThreads", controlFrame.getNumThreads());
+            int maxDepth = getUserInputIntOrDefault(5, "crawlDepth", controlFrame.getCrawlDepth());
 
             String[] urls = controlFrame.getUrlInput().split(",");
             urls = new String[]{
@@ -39,7 +38,6 @@ public class ExtractAction implements ActionListener {
             ConcurrentSiteScraper siteScraper = new ConcurrentSiteScraper(maxThreads);
             siteScraper.init(urls, maxDepth);
             waitUntilFinishedAndOutputResults(siteScraper);
-            System.exit(0);
         }
     }
 
@@ -55,13 +53,12 @@ public class ExtractAction implements ActionListener {
     }
 
     private void printResults() {
-        Printer printer;
         if(controlFrame.isOutputToExcel()){
-            printer = new ExcelPrinter();
+            new ExcelPrinter().print();
+            System.exit(0);
         } else {
-            printer = new ScreenPrinter();
+            new ScreenPrinter().print();
         }
-        printer.print();
     }
 
     private int getUserInputIntOrDefault(int defaultNum, String fieldName, String textFieldValue){

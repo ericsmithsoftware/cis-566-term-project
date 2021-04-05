@@ -7,10 +7,8 @@ import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
 import org.jsoup.select.Elements;
-import parser.AddressParser;
-import parser.EmailParser;
-import parser.FaxParser;
-import parser.PhoneParser;
+import parser.*;
+
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
@@ -69,13 +67,15 @@ public class PageScraper extends RecursiveAction {
         url = url.trim();
         Document document = null;
         try {
+            concurrentSiteScraper.addVisitedLink(url);
             Connection connection = Jsoup.connect(url);
             document = connection.get();
             if (200 == connection.response().statusCode()) {
                 System.out.println(Thread.currentThread().getName() + " - Fetched webpage : " + url);
-                concurrentSiteScraper.addVisitedLink(url);
+
                 if (document != null) {
-                    parseAndPopulateContacts(url, document);
+                    Contact contact = new ContactParserFacade().scrapeContact(url, document);
+                    ContactListAggregator.getInstance().addToContactList(contact);
                 }
             }
         } catch (IOException e) {
@@ -83,17 +83,5 @@ public class PageScraper extends RecursiveAction {
             System.out.println(e.getMessage());
         }
         return document;
-    }
-
-    private static void parseAndPopulateContacts(String url, Document document) {
-        Contact contact = new Contact(url);
-        contact.setName(document.title());
-        contact.setTitle(document.title());
-        contact.setCompany(document.title());
-        contact.setAddress(new AddressParser().getContactData(document).get(0));
-        contact.setPhoneNumbers(new PhoneParser().getContactData(document));
-        contact.setFaxNumbers(new FaxParser().getContactData(document));
-        contact.setEmailAddresses(new EmailParser().getContactData(document));
-        ContactListAggregator.getInstance().addToContactList(contact);
     }
 }
