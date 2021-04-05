@@ -1,6 +1,7 @@
 package output;
 
 import contact.Contact;
+import contact.ContactListAggregator;
 
 import java.io.File;
 import java.io.FileNotFoundException;
@@ -8,19 +9,29 @@ import java.io.PrintWriter;
 import java.util.ArrayList;
 import java.util.List;
 
-public class ExcelPrinter {
+public class ExcelPrinter extends Printer {
 
-    static ExcelPrinter instance;
+    private ExcelPrinter(){ }
 
-    private ExcelPrinter(){
-
-    }
-
-    public static ExcelPrinter getInstance(){
+    public static Printer getInstance(){
         if(null == instance){
             instance = new ExcelPrinter();
         }
         return instance;
+    }
+
+    @Override
+    public void print() {
+        List<Contact> contactList = ContactListAggregator.getInstance().getContactList();
+        File csvOutputFile = new File("outputOld.csv");
+        PrintWriter writer;
+        try {
+            writer = new PrintWriter(csvOutputFile);
+            contactList.forEach(writer::println);
+            writer.close();
+        } catch (FileNotFoundException e) {
+            System.out.println("An error occurred outputting to csv, " + e.getMessage());
+        }
     }
 
     public void outputContacts(List<Contact> contactList, String filepath){
@@ -35,15 +46,7 @@ public class ExcelPrinter {
     }
 
     private void outputToCsv(List<String> contactsCsvContent, String filename) {
-        File csvOutputFile = new File(filename);
-        PrintWriter writer;
-        try {
-            writer = new PrintWriter(csvOutputFile);
-            contactsCsvContent.forEach(writer::println);
-            writer.close();
-        } catch (FileNotFoundException e) {
-            System.out.println("An error occurred outputting to csv, " + e.getMessage());
-        }
+
     }
 
     private static String printHeader() {

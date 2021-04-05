@@ -1,12 +1,13 @@
 package contact;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 public class ContactListAggregator {
 
     private static ContactListAggregator instance;
-    private List<Contact> contactList = new ArrayList<>();
+    private final List<Contact> contactList = Collections.synchronizedList(new ArrayList<>());
 
     private ContactListAggregator(){ }
 
