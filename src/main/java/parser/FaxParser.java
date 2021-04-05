@@ -7,11 +7,12 @@ import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-public final class FaxParser extends Parser {
+public final class FaxParser extends AbstractParser {
 
     private static final String[] faxKeywords = {"Fax:", "fax:", "FAX:"};
     private static final String expression1 = "\\W((?i)(fax:))+\\s+";
     private static final String expression2 = "\\d{3}+-\\d{3}+-\\d{4}";
+
 
     private static final Pattern pattern = Pattern.compile(expression1 + expression2);
 

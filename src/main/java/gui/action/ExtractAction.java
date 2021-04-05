@@ -4,7 +4,6 @@ import gui.frame.ControlFrame;
 import output.ExcelPrinter;
 import output.ScreenPrinter;
 import scraper.ConcurrentSiteScraper;
-
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 
@@ -22,19 +21,11 @@ public class ExtractAction implements ActionListener {
             controlFrame.setFrameVisibility(false);
             controlFrame.setVisible(false);
 
-            int maxThreads = getUserInputIntOrDefault(3, "maxThreads", controlFrame.getNumThreads());
-            int maxDepth = getUserInputIntOrDefault(5, "crawlDepth", controlFrame.getCrawlDepth());
+            int maxThreads = getUserInputIntOrDefault(5, "maxThreads", controlFrame.getNumThreads());
+            int maxDepth = getUserInputIntOrDefault(3, "crawlDepth", controlFrame.getCrawlDepth());
 
             String[] urls = controlFrame.getUrlInput().split(",");
-            urls = new String[]{
-                "https://umdearborn.edu",
-                /*"https://umdearborn.edu/admissions/undergraduate/contact-undergraduate-admissions",
-                "https://www.dagwoodsdeli.biz",
-                "https://www.reddotcoffeeco.com",
-                "https://www.mugscoffeegrub.com",
-                "https://bodhiyogafarmington.com",
-                "https://www.mashgym.com"*/
-            };
+
             ConcurrentSiteScraper siteScraper = new ConcurrentSiteScraper(maxThreads);
             siteScraper.init(urls, maxDepth);
             waitUntilFinishedAndOutputResults(siteScraper);

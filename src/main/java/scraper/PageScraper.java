@@ -74,7 +74,7 @@ public class PageScraper extends RecursiveAction {
                 System.out.println(Thread.currentThread().getName() + " - Fetched webpage : " + url);
 
                 if (document != null) {
-                    Contact contact = new ContactParserFacade().scrapeContact(url, document);
+                    Contact contact = new ContactParserFacade().parseContact(url, document);
                     ContactListAggregator.getInstance().addToContactList(contact);
                 }
             }

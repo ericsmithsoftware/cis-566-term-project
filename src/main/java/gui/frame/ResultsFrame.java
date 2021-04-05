@@ -29,9 +29,16 @@ public class ResultsFrame extends GuiComponents {
         Container pane = frame.getContentPane();
         pane.setLayout(new GridBagLayout());
 
+        /*JProgressBar progressBar = new JProgressBar();
+        progressBar.setMaximum(0);
+        progressBar.setMaximum(100);
+        progressBar.setVisible(true);
+        addJComponentToPane(pane, progressBar, 0,0, null, null, null, GridBagConstraints.CENTER, new Insets(0,20,10,20));
+        */
+
         JLabel resultsLabel = new JLabel("Results");
         resultsLabel.setHorizontalAlignment(CENTER);
-        addJComponentToPane(pane, resultsLabel, 0,0, 2, GridBagConstraints.HORIZONTAL, null, GridBagConstraints.CENTER, null);
+        addJComponentToPane(pane, resultsLabel, 0,1, 2, GridBagConstraints.HORIZONTAL, null, GridBagConstraints.CENTER, null);
 
         resultsText.setEditable(false);
         resultsText.setLineWrap(true);
@@ -40,10 +47,18 @@ public class ResultsFrame extends GuiComponents {
         resultsText.setMinimumSize(new Dimension(200,400));
         JScrollPane scrollpane = new JScrollPane(resultsText);
 
-        addJComponentToPane(pane, scrollpane, 0,1, 2, GridBagConstraints.HORIZONTAL, 35, null, new Insets(10,5,5,5));
+        addJComponentToPane(pane, scrollpane, 0,2, 2, GridBagConstraints.HORIZONTAL, 35, null, new Insets(10,5,5,5));
 
         frame.pack();
         frame.setVisible(true);
+    }
+
+    public JFrame getFrame(){
+        return frame;
+    }
+
+    public void setFrameVisibility(boolean visible){
+        frame.setVisible(visible);
     }
 
     public JTextArea getResultsText() {

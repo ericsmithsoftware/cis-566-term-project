@@ -6,7 +6,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
-public abstract class Parser {
+public abstract class AbstractParser {
 
     public abstract List<String> parse(Document htmlDoc);
 

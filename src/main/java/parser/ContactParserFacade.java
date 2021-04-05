@@ -17,7 +17,7 @@ public class ContactParserFacade {
         this.emailParser = new EmailParser();
     }
 
-    public Contact scrapeContact(String url, Document document) {
+    public Contact parseContact(String url, Document document) {
         Contact contact = new Contact(url);
         contact.setName(document.title());
         contact.setTitle(document.title());

@@ -46,7 +46,7 @@ public class ControlFrame extends GuiComponents {
         crawlDepth = new JTextField(5);
         addJComponentToPane(pane, crawlDepth, 1,2, null, null, null, GridBagConstraints.BASELINE_LEADING, new Insets(10,0,0,0));
 
-        JLabel threadsLabel = new JLabel("Execution Threads:");
+        JLabel threadsLabel = new JLabel("Execution Threads (default 5):");
         addJComponentToPane(pane, threadsLabel, 0,3, null, null, null, GridBagConstraints.BASELINE_TRAILING, new Insets(10,0,0,0));
 
         numThreads = new JTextField(5);

@@ -9,7 +9,7 @@ import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-public final class AddressParser extends Parser {
+public final class AddressParser extends AbstractParser {
 
     //different permutations of street address regex
     //depending on format of address on page, different regex is needed to match
