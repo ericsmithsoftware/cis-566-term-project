@@ -39,6 +39,7 @@ public class ExtractAction implements ActionListener {
             ConcurrentSiteScraper siteScraper = new ConcurrentSiteScraper(maxThreads);
             siteScraper.init(urls, maxDepth);
             waitUntilFinishedAndOutputResults(siteScraper);
+            System.exit(0);
         }
     }
 

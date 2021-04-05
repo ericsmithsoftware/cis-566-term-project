@@ -13,10 +13,10 @@ public class ExcelPrinter extends Printer {
     @Override
     public List<String> formatOutput(List<Contact> contactList) {
         List<String> contactsCsvContent = new ArrayList<>();
-        contactsCsvContent.add(printHeader());
+        contactsCsvContent.add(formatHeader());
         if(null != contactList && !contactList.isEmpty()) {
             for (Contact contact : contactList) {
-                contactsCsvContent.add(printContact(contact));
+                contactsCsvContent.add(formatContact(contact));
             }
         }
         return contactsCsvContent;
@@ -35,7 +35,7 @@ public class ExcelPrinter extends Printer {
         }
     }
 
-    private static String printHeader() {
+    private static String formatHeader() {
         StringBuilder sb = new StringBuilder();
         sb.append("Name,");
         sb.append("Title,");
@@ -47,7 +47,7 @@ public class ExcelPrinter extends Printer {
         return sb.toString();
     }
 
-    private static String printContact(Contact contact){
+    private static String formatContact(Contact contact){
         StringBuilder sb = new StringBuilder();
         sb.append(escapeSpecialChars(contact.getName()))
             .append(",");
@@ -57,20 +57,62 @@ public class ExcelPrinter extends Printer {
             .append(",");
         sb.append(escapeSpecialChars(contact.getAddress()))
             .append(",");
-        sb.append(escapeList(contact.getPhoneNumbers()))
-            .append(",");
-        sb.append(escapeList(contact.getFaxNumbers()))
-            .append(",");
-        sb.append(escapeList(contact.getEmailAddresses()));
+
+        sb.append(addEscapedCommasToLists(contact.getPhoneNumbers()))
+                .append(",");
+        sb.append(addEscapedCommasToLists(contact.getFaxNumbers()))
+                .append(",");
+        sb.append(addEscapedCommasToLists(contact.getEmailAddresses()));
+
+       /* StringBuilder phoneNumbers = new StringBuilder();
+        List<String> phones = contact.getPhoneNumbers();
+        for(int i = 0; i <= phones.size(); i++){
+            String output = phones.get(i);
+            if(i != phones.size()){
+                output += ", ";
+            }
+            phoneNumbers.append(escapeSpecialChars(output));
+        }
+        sb.append(phoneNumbers).append(",");
+
+        StringBuilder faxNumbers = new StringBuilder();
+        List<String> faxes = contact.getFaxNumbers();
+        for(int i = 0; i <= faxes.size(); i++){
+            String output = faxes.get(i);
+            if(i != faxes.size()){
+                output += ", ";
+            }
+            faxNumbers.append(escapeSpecialChars(output));
+        }
+        sb.append(faxNumbers).append(",");
+
+        StringBuilder emailAddresses = new StringBuilder();
+        List<String> emails = contact.getFaxNumbers();
+        for(int i = 0; i <= emails.size(); i++){
+            String output = emails.get(i);
+            if(i != emails.size()){
+                output += ", ";
+            }
+            emailAddresses.append(escapeSpecialChars(output));
+        }
+        sb.append(emailAddresses).append(",");*/
+
         return sb.toString();
     }
 
-    private static String escapeList(List<String> contactData){
-        StringBuilder escapedList = new StringBuilder();
-        for(String data : contactData){
-            escapedList.append(escapeSpecialChars(data));
+    private static String addEscapedCommasToLists(List<String> inputData){
+        StringBuilder sb = new StringBuilder();
+        StringBuilder output = new StringBuilder();
+        if(null != inputData && !inputData.isEmpty()){
+            for(int i = 0; i < inputData.size(); i++){
+                output.append(inputData.get(i));
+                if(i != inputData.size()-1){
+                    output.append(", ");
+                }
+            }
         }
-        return escapedList.toString();
+        sb.append(escapeSpecialChars(output.toString()));
+        return sb.toString();
     }
 
     private static String escapeSpecialChars(String dataItem) {
