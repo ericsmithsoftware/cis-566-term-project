@@ -1,33 +1,35 @@
 package output;
 
 import contact.Contact;
-import contact.ContactListAggregator;
 import gui.frame.ResultsFrame;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public final class ScreenPrinter extends Printer {
 
     @Override
-    public void print() {
-        List<Contact> contactList = ContactListAggregator.getInstance().getContactList();
-        String output = formatOutput(contactList);
-
+    public void outputContent(List<String> output) {
         ResultsFrame resultsFrame = ResultsFrame.getInstance();
         resultsFrame.addComponentsToPane();
-        resultsFrame.getResultsText().setText(output);
+        resultsFrame.getResultsText().setText(output.get(0));
         resultsFrame.getResultsText().setVisible(true);
     }
 
-    private String formatOutput(List<Contact> contactList) {
+    @Override
+    public List<String> formatOutput(List<Contact> contactList) {
+        List<String> outputStrings = new ArrayList<>();
         if(null == contactList || contactList.isEmpty()){
-            return "No contacts information found";
+            outputStrings.add("No contacts information found");
         }
-        StringBuilder sb = new StringBuilder();
-        for(Contact contact : contactList){
-            sb.append(contact.printContact());
+        else {
+            StringBuilder sb = new StringBuilder();
+            for(Contact contact : contactList){
+                sb.append(contact.printContact());
+            }
+            outputStrings.add(sb.toString());
         }
 
-        return sb.toString();
+        return outputStrings;
     }
 }

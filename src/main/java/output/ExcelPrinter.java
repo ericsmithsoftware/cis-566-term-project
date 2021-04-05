@@ -1,7 +1,6 @@
 package output;
 
 import contact.Contact;
-import contact.ContactListAggregator;
 
 import java.io.File;
 import java.io.FileNotFoundException;
@@ -11,42 +10,29 @@ import java.util.List;
 
 public class ExcelPrinter extends Printer {
 
-    private ExcelPrinter(){ }
-
-    public static Printer getInstance(){
-        if(null == instance){
-            instance = new ExcelPrinter();
+    @Override
+    public List<String> formatOutput(List<Contact> contactList) {
+        List<String> contactsCsvContent = new ArrayList<>();
+        contactsCsvContent.add(printHeader());
+        if(null != contactList && !contactList.isEmpty()) {
+            for (Contact contact : contactList) {
+                contactsCsvContent.add(printContact(contact));
+            }
         }
-        return instance;
+        return contactsCsvContent;
     }
 
     @Override
-    public void print() {
-        List<Contact> contactList = ContactListAggregator.getInstance().getContactList();
-        File csvOutputFile = new File("outputOld.csv");
+    public void outputContent(List<String> outputStrings) {
+        File csvOutputFile = new File("output.csv");
         PrintWriter writer;
         try {
             writer = new PrintWriter(csvOutputFile);
-            contactList.forEach(writer::println);
+            outputStrings.forEach(writer::println);
             writer.close();
         } catch (FileNotFoundException e) {
             System.out.println("An error occurred outputting to csv, " + e.getMessage());
         }
-    }
-
-    public void outputContacts(List<Contact> contactList, String filepath){
-        if(null != contactList && !contactList.isEmpty()) {
-            List<String> contactsCsvContent = new ArrayList<>();
-            contactsCsvContent.add(printHeader());
-            for (Contact contact : contactList) {
-                contactsCsvContent.add(printContact(contact));
-            }
-            outputToCsv(contactsCsvContent, filepath);
-        }
-    }
-
-    private void outputToCsv(List<String> contactsCsvContent, String filename) {
-
     }
 
     private static String printHeader() {

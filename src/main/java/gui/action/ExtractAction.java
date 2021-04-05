@@ -2,6 +2,7 @@ package gui.action;
 
 import gui.frame.ControlFrame;
 import output.ExcelPrinter;
+import output.Printer;
 import output.ScreenPrinter;
 import scraper.ConcurrentSiteScraper;
 
@@ -49,12 +50,17 @@ public class ExtractAction implements ActionListener {
                 siteScraper.getThreadPool().shutdown();
             }
         }
+        printResults();
+    }
 
+    private void printResults() {
+        Printer printer;
         if(controlFrame.isOutputToExcel()){
-            ExcelPrinter.getInstance().print();
+            printer = new ExcelPrinter();
         } else {
-            new ScreenPrinter().print();
+            printer = new ScreenPrinter();
         }
+        printer.print();
     }
 
     private int getUserInputIntOrDefault(int defaultNum, String fieldName, String textFieldValue){
