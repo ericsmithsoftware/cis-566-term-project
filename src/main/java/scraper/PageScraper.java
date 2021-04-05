@@ -46,7 +46,7 @@ public class PageScraper extends RecursiveAction {
                         //only scrape if we haven't already visited this url
                         if(!concurrentSiteScraper.hasVisited(nextUrl) && currentDepth <= maxDepth) {
                             //only scrape if this is in the same original domain
-                            if(nextUrl.contains(rootUrl)){
+                            if(nextUrl.contains(rootUrl.trim())){
                                 //create a substask that hungry worker threads can come and complete
                                 PageScraper pageScraper =
                                     new PageScraper(concurrentSiteScraper, rootUrl, nextUrl, currentDepth+1, maxDepth);
@@ -67,9 +67,9 @@ public class PageScraper extends RecursiveAction {
         url = url.trim();
         Document document = null;
         try {
-            concurrentSiteScraper.addVisitedLink(url);
             Connection connection = Jsoup.connect(url);
             document = connection.get();
+            concurrentSiteScraper.addVisitedLink(url);
             if (200 == connection.response().statusCode()) {
                 System.out.println(Thread.currentThread().getName() + " - Fetched webpage : " + url);
 
